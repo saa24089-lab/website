@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brass Band Practice Companion - 吹奏楽練習サポート</title>
+    <!-- レトロなフォントをGoogle Fontsから読み込み -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           CSS: アンティーク風デザインのスタイリング
+        ========================================= */
+        :root {
+            --color-bg: #fdfbf7;        /* アイボリー（紙のような背景） */
+            --color-text: #3e2723;      /* ダークブラウン（インク） */
+            --color-accent: #c5a059;    /* くすんだゴールド */
+            --color-border: #8d6e63;    /* セピア系のボーダー */
+            --color-panel: #f5f0e6;     /* パネル背景 */
+            --font-serif: 'Noto Serif JP', serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.8;
+            background-image: radial-gradient(var(--color-border) 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+            background-attachment: fixed;
+            background-color: #fcfaf5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ヘッダー */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid var(--color-accent);
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        header::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 1px;
+            background-color: var(--color-text);
+            margin-top: 4px;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--color-text);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        header p {
+            font-size: 1rem;
+            color: var(--color-border);
+            letter-spacing: 3px;
+        }
+
+        /* セクション共通 */
+        section {
+            background-color: var(--color-panel);
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            box-shadow: 2px 4px 10px rgba(62, 39, 35, 0.08);
+            position: relative;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px dashed var(--color-border);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--color-accent);
+            position: relative;
+            z-index: 1;
+        }
+
+        h2::before, h2::after {
+            content: '〜';
+            margin: 0 10px;
+            color: var(--color-border);
+        }
+
+        /* ボタン */
+        button {
+            font-family: var(--font-serif);
+            background-color: transparent;
+            color: var(--color-text);
+            border: 1px solid var(--color-text);
+            padding: 10px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            margin: 5px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--color-text);
+            color: var(--color-bg);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: var(--color-border);
+        }
+
+        /* ツールエリア（チューナー＆録音） */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            z-index: 1;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .tool-card {
+            text-align: center;
+            padding: 20px;
+            border: 1px solid rgba(141, 110, 99, 0.3);
+            background-color: rgba(253, 251, 247, 0.7);
+        }
+
+        /* 初心者向け講座 UI */
+        .guide-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .guide-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .guide-card {
+            background-color: #fffaf0;
+            padding: 20px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            box-shadow: 2px 2px 8px rgba(62, 39, 35, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .guide-icon {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .guide-card h3 {
+            color: var(--color-accent);
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed var(--color-border);
+            padding-bottom: 5px;
+        }
+
+        .guide-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f5f0e6;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 0.85rem;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .guide-list {
+            margin: 10px 0 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .guide-list li {
+            margin-bottom: 5px;
+        }
+
+        /* チューナー UI */
+        .tuner-display {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid var(--color-accent);
+            border-radius: 50%;
+            width: 160px;
+            height: 160px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--color-bg);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+        }
+
+        .note-name {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: var(--font-display);
+            line-height: 1;
+        }
+
+        .cents {
+            font-size: 1rem;
+            color: var(--color-border);
+        }
+
+        .meter-container {
+            width: 100%;
+            height: 10px;
+            background-color: #ddd;
+            margin-top: 15px;
+            position: relative;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .meter-pointer {
+            width: 2px;
+            height: 100%;
+            background-color: #d32f2f;
+            position: absolute;
+            left: 50%;
+            transition: left 0.1s ease;
+        }
+        
+        .meter-center-mark {
+            width: 2px;
+            height: 100%;
+            background-color: var(--color-accent);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* メッセージ表示用 */
+        .sys-message {
+            font-size: 0.9rem;
+            color: #d32f2f;
+            min-height: 24px;
+            margin-top: 10px;
+        }
+
+        /* オーディオプレイヤー */
+        audio {
+            width: 100%;
+            margin-top: 15px;
+            outline: none;
+        }
+
+        /* コンテンツエリア */
+        .content-item {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dotted var(--color-border);
+        }
+        
+        .content-item:last-child {
+            border-bottom: none;
+        }
+
+        .content-item h3 {
+            color: var(--color-text);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .content-item h3::before {
+            content: '♪';
+            color: var(--color-accent);
+            margin-right: 8px;
+        }
+
+        /* 検索バー */
+        .search-container {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .search-input {
+            font-family: var(--font-serif);
+            padding: 10px 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--color-border);
+            border-radius: 25px;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 8px rgba(197, 160, 89, 0.4);
+            border-color: var(--color-accent);
+        }
+
+        .score-box {
+            background-color: #fffaf0;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            border: 1px solid var(--color-border);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            line-height: 2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--color-border);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--color-accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Brass Band Companion</h1>
+        <p>アンティーク調 吹奏楽練習サポートツール</p>
+    </header>
+
+    <main>
+        <!-- 練習サポートツール セクション -->
+        <section id="tools">
+            <h2>Practice Tools</h2>
+            <div class="tools-grid">
+                
+                <!-- チューナー -->
+                <div class="tool-card">
+                    <h3>簡易チューナー</h3>
+                    <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">マイクを許可して音を鳴らしてください</p>
+                    
+                    <div class="tuner-display">
+                        <div class="note-name" id="note-name">-</div>
+                        <div class="cents" id="cents-display">0 cent</div>
+                    </div>
+                    
+                    <div class="meter-container">
+                        <div class="meter-center-mark"></div>
+                        <div class="meter-pointer" id="meter-pointer"></div>
+                    </div>
+
+                    <div class="sys-message" id="tuner-message"></div>
+                    
+                    <button id="btn-tuner-start">チューナー起動</button>
+                    <button id="btn-tuner-stop" disabled>停止</button>
+                </div>
+
+                <!-- 録音機能 -->
+                <div class="tool-card">
+                    <h3>演奏レコーダー</h3>
+                    <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">自分の音を客観的に聴いてみましょう</p>
+                    
+                    <div style="margin: 30px 0;">
+                        <span id="record-status" style="font-size:1.2rem; color:var(--color-border);">■ 停止中</span>
+                    </div>
+
+                    <div class="sys-message" id="recorder-message"></div>
+
+                    <button id="btn-record-start">録音開始</button>
+                    <button id="btn-record-stop" disabled>録音停止</button>
+
+                    <div style="margin-top: 20px;">
+                        <audio id="audio-player" controls></audio>
+                        <br>
+                        <a id="download-link" href="#" style="display:none; color:var(--color-accent); text-decoration:none; margin-top:10px; display:inline-block; border-bottom:1px solid;">録音データをダウンロード</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 初心者向け講座 セクション -->
+        <section id="beginner-guide">
+            <h2>Beginner's Guide</h2>
+            <div style="position: relative; z-index: 1;">
+                <p style="text-align: center; margin-bottom: 30px;">吹奏楽をもっと楽しむための、基礎知識とツールの活用法をご紹介します。</p>
+                
+                <div class="guide-grid">
+                    <!-- チューナーの見方 -->
+                    <div class="guide-card">
+                        <div class="guide-icon">🎯</div>
+                        <h3>チューナーの正しい見方</h3>
+                        <p>チューナーは「今の音が正しい音程からどれくらいズレているか」を教えてくれます。</p>
+                        <div class="guide-diagram">
+                            <span style="color: #d32f2f;">◀ 低い<br>(フラット)</span>
+                            <span style="color: #388e3c; font-weight: bold; font-size: 1.1rem;">ピッタリ<br>(0 cent)</span>
+                            <span style="color: #d32f2f;">高い ▶<br>(シャープ)</span>
+                        </div>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">針が真ん中（緑色）になるように、息のスピードやアンブシュア（口の形）を調整しましょう。「cent（セント）」は音程のズレの単位です。</p>
+                    </div>
+
+                    <!-- 腹式呼吸について -->
+                    <div class="guide-card">
+                        <div class="guide-icon">🌬️</div>
+                        <h3>良い音は「腹式呼吸」から</h3>
+                        <p>管楽器を吹くには、たっぷりとした息が必要です。肩を上げず、お腹周りを風船のように膨らませて息を吸いましょう。</p>
+                        <ul class="guide-list">
+                            <li><strong>吸う時：</strong>お腹・背中・脇腹が膨らむ</li>
+                            <li><strong>吐く時：</strong>膨らみをキープしながら、少しずつ息を押し出す</li>
+                        </ul>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">仰向けに寝転がって呼吸すると、自然な腹式呼吸の感覚が掴みやすいですよ。</p>
+                    </div>
+
+                    <!-- 録音のすすめ -->
+                    <div class="guide-card">
+                        <div class="guide-icon">🎧</div>
+                        <h3>「録音」は最高の先生</h3>
+                        <p>自分が吹いている時に聞こえる音と、周りに聞こえている音は実は違います。</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">練習中に自分の音を録音して聴き返すことで、「音程は合っているか」「リズムが転んでいないか」「音色はどうか」を客観的にチェックできます。毎日の成長記録にもなります！</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 毎日の基礎練習 セクション -->
+        <section id="basics">
+            <h2>Daily Basics</h2>
+            <div style="position: relative; z-index: 1;">
+                <p style="margin-bottom: 20px;">楽器を出した後に必ず行いたい準備運動です。これらを毎日少しずつ続けることが、良い音への一番の近道になります。</p>
+                
+                <div class="content-item">
+                    <h3>ロングトーン (Long Tone)</h3>
+                    <p><strong>目的：</strong> 安定した美しい音色と、息のコントロールを身につける。<br>
+                    <strong>やり方：</strong> メトロノームをゆっくり（♩=60など）に設定します。4拍たっぷり息を吸い、8拍まっすぐ音を伸ばす、というサイクルを様々な音で行います。<br>
+                    <strong>ポイント：</strong> 上の「チューナー」や「録音機能」を使って、音の出だしから終わりまで音量や音程が揺れずにまっすぐ伸ばせているかチェックしながら行いましょう。</p>
+                </div>
+                
+                <div class="content-item">
+                    <h3>タンギング (Tonguing)</h3>
+                    <p><strong>目的：</strong> 音の出だしをはっきりさせ、音楽に言葉のような表情をつける。<br>
+                    <strong>やり方：</strong> 「Tu（トゥ）」や「Ta（タ）」の発音で、舌を軽く突いて離します。四分音符、八分音符、十六分音符と徐々に細かく速くしていきます。<br>
+                    <strong>ポイント：</strong> 息の流れ自体は止めません。ホースから出ている水（息）を、指（舌）で軽く横切って水を一瞬だけ切るようなイメージです。</p>
+                </div>
+
+                <div class="content-item">
+                    <h3>リップスラー ＆ スケール (音階練習)</h3>
+                    <p><strong>目的：</strong> 【金管】唇の柔軟性を養う / 【木管】スムーズな指づかいを身につける。<br>
+                    <strong>やり方：</strong> 金管楽器は指を変えずに息と唇のコントロールだけで音を上下に変えます。木管楽器は様々な調の音階を滑らかに上り下りします。<br>
+                    <strong>ポイント：</strong> 音が変わる瞬間に力まないよう、息をなめらかに遠くへ流し続けることが大切です。階段をなめらかに上り下りするイメージで吹きしょう。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 楽器別アドバイス セクション -->
+        <section id="advice">
+            <h2>Instrument Advice</h2>
+            <div style="position: relative; z-index: 1;">
+                
+                <div class="search-container">
+                    <input type="text" id="instrument-search" class="search-input" placeholder="楽器名で検索... (例: トロンボーン)">
+                </div>
+
+                <div id="instrument-list">
+                    <div class="content-item instrument-item">
+                        <h3>フルート</h3>
+                        <p>美しい澄んだ音を出すには、アンブシュア（口の形）が命です。リッププレートに当てる唇の角度と、息のスピードを鏡を見ながら研究しましょう。肩の力を抜き、リラックスした姿勢を保つことが大切です。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>オーボエ</h3>
+                        <p>リードの調整が非常に重要な楽器です。息の圧力を高く保ちつつ、細い息をコントロールして吹き込むことが求められます。独特の哀愁ある音色を磨きましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>ファゴット</h3>
+                        <p>大きな楽器ですが、指づかいの柔軟性と豊かな息の量が必要です。低音から高音まで響きを統一できるように、常に温かい息を楽器全体に満たすイメージを持ちましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>クラリネット</h3>
+                        <p>リードの選び方とマウスピースをくわえる深さが音色を左右します。下唇は巻き込みすぎず、リードの振動を妨げないように。息はまっすぐ、温かい息を楽器のベルの先まで届けるイメージで吹き込みましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>サクソフォン</h3>
+                        <p>息の圧力を一定に保つことが良い音への近道です。お腹周りの支え（腹式呼吸）を意識して。また、指に力が入りすぎると速いパッセージが吹けなくなるので、キーは優しく撫でるように押さえます。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>トランペット</h3>
+                        <p>バズィング（唇の振動）の質がそのまま音になります。マウスピースだけで美しい音程が取れるか練習しましょう。高い音を出そうとして楽器を口に強く押し当てすぎないよう注意し、息のスピードでコントロールします。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>ホルン</h3>
+                        <p>マウスピースが小さく、音程を当てるのが難しい楽器です。頭の中で鳴らしたい音をしっかりイメージしてから吹くことが重要です。ベルに入れた右手で音程と音色を微調整する感覚を掴みましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>トロンボーン</h3>
+                        <p>スライドを使って音程を作るため、自分の耳で正しいピッチを聴き分ける力が必要です。ポジションの移動は素早く正確に。スラーで音を繋ぐときは、息の流れを絶対に止めないようにしましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>ユーフォニアム</h3>
+                        <p>包み込むような柔らかい音色が魅力です。息のスピードを上げすぎず、太くたっぷりと息を流し込むことで豊かな響きが生まれます。ヴィブラートの練習も表現力を高めるのに効果的です。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>チューバ</h3>
+                        <p>バンド全体のサウンドを支える大黒柱です。非常に多くの息を消費するため、深く素早いブレスの練習が欠かせません。発音をクリアにし、リズムの土台をしっかりと作れるようにタンギングを磨きましょう。</p>
+                    </div>
+                    <div class="content-item instrument-item">
+                        <h3>パーカッション (打楽器)</h3>
+                        <p>リズム感だけでなく、曲の雰囲気を作る音色選びが大切です。スネアドラムの基本である「一つ打ち」や「ロール」をメトロノームに合わせて丁寧に練習しましょう。打面のどこを叩けば一番良い音が鳴るか、常に探求する姿勢が重要です。</p>
+                    </div>
+                </div>
+                
+                <p id="no-instrument-msg" style="display: none; text-align: center; color: var(--color-border); margin-top: 20px;">該当する楽器が見つかりませんでした。</p>
+
+            </div>
+        </section>
+
+        <!-- おすすめの演奏曲 セクション -->
+        <section id="recommend">
+            <h2>Recommended Music</h2>
+            <div style="position: relative; z-index: 1;">
+                <p style="margin-bottom: 20px;">日々の基礎練習の息抜きや、目標設定に。吹奏楽の魅力が詰まった名曲たちです。</p>
+                <ul>
+                    <li class="content-item">
+                        <strong>アルメニアン・ダンス パート1 (A.リード)</strong><br>
+                        変拍子や豊かなハーモニーが特徴の、吹奏楽の金字塔。各楽器の見せ場があり、合奏の楽しさを存分に味わえます。
+                    </li>
+                    <li class="content-item">
+                        <strong>宝島 (和泉宏隆 / 真島俊夫 編曲)</strong><br>
+                        ポップスステージの定番。アゴゴベルなどのパーカッションのリズムに乗せて、サックスのソロが最高に盛り上がります。
+                    </li>
+                    <li class="content-item">
+                        <strong>オーメンズ・オブ・ラブ (和泉宏隆 / 真島俊夫 編曲)</strong><br>
+                        キラキラとした金管のファンファーレと、疾走感のあるメロディ。 T-SQUAREの名曲を吹奏楽向けにアレンジした爽快な一曲です。
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ドレミ楽譜 セクション -->
+        <section id="score">
+            <h2>Easy Score</h2>
+            <div style="position: relative; z-index: 1;">
+                <p>楽器を始めたばかりの方へ。まずは簡単なメロディを吹いて、音を出す楽しさを実感しましょう。</p>
+                <div class="content-item">
+                    <h3>きらきら星</h3>
+                    <div class="score-box">
+ド ド ソ ソ ｜ ラ ラ ソ ー ｜
+ファ ファ ミ ミ ｜ レ レ ド ー ｜
+
+ソ ソ ファ ファ ｜ ミ ミ レ ー ｜
+ソ ソ ファ ファ ｜ ミ ミ レ ー ｜
+
+ド ド ソ ソ ｜ ラ ラ ソ ー ｜
+ファ ファ ミ ミ ｜ レ レ ド ー ｜
+                    </div>
+                </div>
+                <div class="content-item">
+                    <h3>アメイジング・グレイス</h3>
+                    <div class="score-box">
+ソ｜ ドー ミド｜ ミー  レ｜ ドー ラ｜ ソー
+ソ｜ ドー ミド｜ ミー ソ｜ レーー｜ レー
+ミ｜ ソー ミソ｜ ミー  ド｜ ドー ラ｜ ソー
+ソ｜ ドー ミド｜ ミー  レ｜ ドーー｜ ドー
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Brass Band Practice Companion. All rights reserved.</p>
+    </footer>
+</div>
+
+<!-- =========================================
+   JavaScript: チューナーと録音機能のロジック
+========================================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        /* -------------------------------------------
+           1. 簡易チューナー機能 (Web Audio API)
+        ------------------------------------------- */
+        const btnTunerStart = document.getElementById('btn-tuner-start');
+        const btnTunerStop = document.getElementById('btn-tuner-stop');
+        const noteNameDisplay = document.getElementById('note-name');
+        const centsDisplay = document.getElementById('cents-display');
+        const meterPointer = document.getElementById('meter-pointer');
+        const tunerMessage = document.getElementById('tuner-message');
+
+        let audioContext;
+        let analyser;
+        let microphone;
+        let tunerAnimationFrame;
+        
+        // 音名リスト
+        const noteStrings = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+        // 周波数からMIDIノート番号を計算
+        function noteFromPitch(frequency) {
+            const noteNum = 12 * (Math.log(frequency / 440) / Math.log(2));
+            return Math.round(noteNum) + 69;
+        }
+
+        // MIDIノート番号から基準周波数を計算
+        function frequencyFromNoteNumber(note) {
+            return 440 * Math.pow(2, (note - 69) / 12);
+        }
+
+        // 周波数と基準周波数からセント（ズレ）を計算
+        function centsOffFromPitch(frequency, note) {
+            return Math.floor(1200 * Math.log(frequency / frequencyFromNoteNumber(note)) / Math.log(2));
+        }
+
+        // 簡易的な自己相関関数 (Autocorrelation) によるピッチ検出
+        function autoCorrelate(buf, sampleRate) {
+            let SIZE = buf.length;
+            let rms = 0;
+            for (let i = 0; i < SIZE; i++) {
+                let val = buf[i];
+                rms += val * val;
+            }
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.01) return -1; // 音が小さすぎる場合は検出しない
+
+            let r1 = 0, r2 = SIZE - 1, thres = 0.2;
+            for (let i = 0; i < SIZE / 2; i++) {
+                if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+            }
+            for (let i = 1; i < SIZE / 2; i++) {
+                if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+            }
+
+            buf = buf.slice(r1, r2);
+            SIZE = buf.length;
+
+            let c = new Array(SIZE).fill(0);
+            for (let i = 0; i < SIZE; i++) {
+                for (let j = 0; j < SIZE - i; j++) {
+                    c[i] = c[i] + buf[j] * buf[j + i];
+                }
+            }
+
+            let d = 0; while (c[d] > c[d + 1]) d++;
+            let maxval = -1, maxpos = -1;
+            for (let i = d; i < SIZE; i++) {
+                if (c[i] > maxval) {
+                    maxval = c[i];
+                    maxpos = i;
+                }
+            }
+            let T0 = maxpos;
+            let x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+            let a = (x1 + x3 - 2 * x2) / 2;
+            let b = (x3 - x1) / 2;
+            if (a) T0 = T0 - b / (2 * a);
+
+            return sampleRate / T0;
+        }
+
+        function updatePitch() {
+            const buf = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(buf);
+            const pitch = autoCorrelate(buf, audioContext.sampleRate);
+
+            if (pitch !== -1) {
+                const note = noteFromPitch(pitch);
+                const noteName = noteStrings[note % 12];
+                const cents = centsOffFromPitch(pitch, note);
+
+                noteNameDisplay.textContent = noteName;
+                centsDisplay.textContent = cents + " cent";
+                centsDisplay.style.color = Math.abs(cents) < 10 ? "#388e3c" : "var(--color-border)";
+
+                // メーターの描画 (-50cent から +50cent を 0% から 100% にマッピング)
+                let pointerPos = (cents + 50) / 100 * 100;
+                // 範囲外のクリッピング
+                pointerPos = Math.max(0, Math.min(100, pointerPos));
+                meterPointer.style.left = pointerPos + "%";
+            }
+            
+            tunerAnimationFrame = requestAnimationFrame(updatePitch);
+        }
+
+        btnTunerStart.addEventListener('click', async () => {
+            try {
+                tunerMessage.textContent = "";
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                
+                microphone = audioContext.createMediaStreamSource(stream);
+                microphone.connect(analyser);
+                
+                updatePitch();
+                
+                btnTunerStart.disabled = true;
+                btnTunerStop.disabled = false;
+            } catch (err) {
+                console.error("チューナー マイクエラー:", err);
+                tunerMessage.textContent = "マイクへのアクセスが拒否されたか、エラーが発生しました。";
+            }
+        });
+
+        btnTunerStop.addEventListener('click', () => {
+            if (tunerAnimationFrame) cancelAnimationFrame(tunerAnimationFrame);
+            if (audioContext) audioContext.close();
+            
+            noteNameDisplay.textContent = "-";
+            centsDisplay.textContent = "0 cent";
+            centsDisplay.style.color = "var(--color-border)";
+            meterPointer.style.left = "50%";
+            
+            btnTunerStart.disabled = false;
+            btnTunerStop.disabled = true;
+        });
+
+
+        /* -------------------------------------------
+           2. 録音機能 (MediaRecorder API)
+        ------------------------------------------- */
+        const btnRecordStart = document.getElementById('btn-record-start');
+        const btnRecordStop = document.getElementById('btn-record-stop');
+        const recordStatus = document.getElementById('record-status');
+        const audioPlayer = document.getElementById('audio-player');
+        const downloadLink = document.getElementById('download-link');
+        const recorderMessage = document.getElementById('recorder-message');
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let recorderStream;
+
+        btnRecordStart.addEventListener('click', async () => {
+            try {
+                recorderMessage.textContent = "";
+                audioChunks = [];
+                
+                recorderStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(recorderStream);
+
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    // デフォルトのMIMEタイプでBlobを作成
+                    const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    audioPlayer.src = audioUrl;
+                    downloadLink.href = audioUrl;
+                    downloadLink.download = "practice_record_" + new Date().getTime() + ".webm";
+                    downloadLink.style.display = "inline-block";
+                    
+                    // ストリームのトラックを停止してマイクの使用を終了する
+                    recorderStream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                recordStatus.textContent = "🔴 録音中...";
+                recordStatus.style.color = "#d32f2f";
+                
+                btnRecordStart.disabled = true;
+                btnRecordStop.disabled = false;
+
+            } catch (err) {
+                console.error("録音 マイクエラー:", err);
+                recorderMessage.textContent = "マイクへのアクセスが拒否されたか、エラーが発生しました。";
+            }
+        });
+
+        btnRecordStop.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+            }
+            recordStatus.textContent = "■ 停止中";
+            recordStatus.style.color = "var(--color-border)";
+            
+            btnRecordStart.disabled = false;
+            btnRecordStop.disabled = true;
+        });
+
+        /* -------------------------------------------
+           3. 楽器検索機能
+        ------------------------------------------- */
+        const searchInput = document.getElementById('instrument-search');
+        const instrumentItems = document.querySelectorAll('.instrument-item');
+        const noMsg = document.getElementById('no-instrument-msg');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const keyword = this.value.toLowerCase().trim();
+                let visibleCount = 0;
+
+                instrumentItems.forEach(item => {
+                    // h3タグ内のテキスト（楽器名）を取得して比較
+                    const title = item.querySelector('h3').textContent.toLowerCase();
+                    if (title.includes(keyword)) {
+                        item.style.display = '';
+                        visibleCount++;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                // 一致するものがなければメッセージを表示
+                if (visibleCount === 0) {
+                    noMsg.style.display = 'block';
+                } else {
+                    noMsg.style.display = 'none';
+                }
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>
